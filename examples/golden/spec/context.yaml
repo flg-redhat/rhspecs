@@ -1,0 +1,19 @@
+product:
+  goals:
+    - Demonstrate multi-file OpenSpec layout for agentic and human review workflows.
+  non_goals:
+    - Replace product discovery or UX research artifacts.
+  personas:
+    - Backend engineer shipping HTTP APIs
+    - Agent assisting with implementation against a stable contract
+  success_metrics:
+    - Spec validates in CI with openspec validate
+
+technical:
+  stack:
+    - Python service
+    - OpenAPI 3 for HTTP surface
+  deployment: Container on Kubernetes (example)
+  baselines:
+    - TLS for all external traffic
+  data_residency: EU region for PII (example)

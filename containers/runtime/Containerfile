@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+
+FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
+
+RUN microdnf -y update && \
+    microdnf -y install python3 bash && \
+    microdnf clean all
+
+# Provide RPM from build output context, e.g.:
+#   podman build -f containers/runtime/Containerfile \
+#     --build-arg RPM_FILE=rhspecs-0.1.0-1.el9.noarch.rpm \
+#     -t rhspecs:runtime .
+ARG RPM_FILE=rhspecs.noarch.rpm
+COPY ${RPM_FILE} /tmp/rhspecs.rpm
+
+RUN microdnf -y install /tmp/rhspecs.rpm && \
+    rm -f /tmp/rhspecs.rpm && \
+    microdnf clean all
+
+ENTRYPOINT ["/usr/local/bin/rhspecs"]
+CMD ["--help"]

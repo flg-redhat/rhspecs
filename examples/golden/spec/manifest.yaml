@@ -1,0 +1,5 @@
+openspec_version: "0.1"
+id: golden-demo
+title: Golden demo specification
+version: "1.0.0"
+summary: Reference layout for OpenSpec v0 — context, interfaces, capabilities, and traces.

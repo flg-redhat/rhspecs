@@ -1,0 +1,28 @@
+id: CAP-ORDERS
+title: Order listing
+visibility: public
+summary: Operators can retrieve a list of orders via the REST API.
+in_scope:
+  - Read-only listing of orders for authenticated callers
+out_of_scope:
+  - Mutations or admin tooling
+scenarios:
+  - id: SCE-LIST-001
+    title: List orders returns 200
+    visibility: public
+    given:
+      - Service is healthy
+      - Caller is authenticated (out of band for this demo)
+    when:
+      - GET /orders is invoked
+    then:
+      - Response status is 200
+    negative_cases:
+      - Invalid auth returns 401 (documented in API security when added)
+    edge_cases:
+      - Empty catalog returns 200 with an empty list body
+    trace:
+      operation_id: listOrders
+      interface_id: rest
+nfr_refs:
+  - id: latency-p95

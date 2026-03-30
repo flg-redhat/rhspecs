@@ -1,0 +1,7 @@
+glossary:
+  - term: Order
+    definition: A customer order aggregate identified by an opaque id.
+    visibility: public
+  - term: Trace
+    definition: Link from a scenario to an API operation and/or automated test id.
+    visibility: public

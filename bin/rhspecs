@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# rhspecs — bash wrapper around OpenSpec Python entry points (no pip console_scripts required).
+set -euo pipefail
+
+_rhspecs_script_dir() {
+  cd "$(dirname "${BASH_SOURCE[0]}")" && pwd
+}
+
+_rhspecs_repo_root() {
+  local d
+  d="$(_rhspecs_script_dir)"
+  if [[ "$(basename "$d")" == "bin" ]]; then
+    cd "$d/.." && pwd
+    return
+  fi
+  cd "$d" && pwd
+}
+
+_rhspecs_pick_python() {
+  if [[ -n "${RHSPECS_PYTHON:-}" ]]; then
+    printf '%s' "$RHSPECS_PYTHON"
+    return
+  fi
+  local root venv_py
+  root="$(_rhspecs_repo_root)"
+  venv_py="$root/.venv/bin/python"
+  if [[ -x "$venv_py" ]]; then
+    printf '%s' "$venv_py"
+    return
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    command -v python3
+    return
+  fi
+  echo "rhspecs: no Python interpreter found; set RHSPECS_PYTHON or install python3" >&2
+  exit 127
+}
+
+_rhspecs_env_for_repo() {
+  local root
+  root="$(_rhspecs_repo_root)"
+  if [[ -d "$root/openspec" ]]; then
+    export PYTHONPATH="${root}${PYTHONPATH:+:${PYTHONPATH}}"
+  fi
+}
+
+_rhspecs_usage() {
+  cat <<'EOF'
+rhspecs — OpenSpec CLI wrapper (calls Python modules).
+
+Usage:
+  rhspecs <command> [arguments...]
+
+Core (Typer / openspec.cli):
+  validate <path>
+  export <path> [--out FILE | -o FILE]
+  render <path> [--out FILE | -o FILE]
+  diff <left> <right>
+  check-openapi <spec_dir> <openapi_file>
+  bundle <path> --out FILE.tar.gz [--encrypt] [--key-env NAME]
+  encrypt <file> --out FILE.enc [--key-env NAME]
+  decrypt <file> --out FILE [--key-env NAME]
+  classify <path> --release-target public|partner|internal [--require-explicit-visibility] [--strict-decisions]
+  redact <path> --profile public|partner --out DIR [--no-openapi-subset]
+
+Optional adapters:
+  skills-export <spec_dir> --out DIR [-o DIR]
+  mcp-export <spec_dir> --out FILE [--uri URI]
+
+Other:
+  help, -h, --help    Show this message
+  *                   Forwarded to: python -m openspec.cli
+
+Environment:
+  RHSPECS_PYTHON      Python executable (default: .venv/bin/python if present, else python3)
+  PYTHONPATH          If running from a git checkout, the wrapper prepends the repo root when
+                      the openspec package directory is present.
+
+Examples:
+  rhspecs validate examples/golden/spec
+  rhspecs export examples/golden/spec -o /tmp/spec.json
+  rhspecs skills-export examples/golden/spec --out /tmp/skill-pack
+  rhspecs mcp-export examples/golden/spec -o /tmp/mcp.json --uri openspec://demo
+EOF
+}
+
+main() {
+  if [[ $# -eq 0 ]]; then
+    _rhspecs_usage
+    exit 1
+  fi
+
+  local py
+  py="$(_rhspecs_pick_python)"
+  _rhspecs_env_for_repo
+
+  case "${1:-}" in
+    help | -h | --help)
+      _rhspecs_usage
+      ;;
+    skills-export)
+      shift
+      exec "$py" -m openspec.adapters.skills_export "$@"
+      ;;
+    mcp-export)
+      shift
+      exec "$py" -m openspec.adapters.mcp_export "$@"
+      ;;
+    *)
+      exec "$py" -m openspec.cli "$@"
+      ;;
+  esac
+}
+
+main "$@"

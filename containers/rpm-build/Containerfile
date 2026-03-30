@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1
+
+FROM registry.access.redhat.com/ubi9/ubi:latest
+
+ARG VERSION=0.1.0
+WORKDIR /build
+
+RUN dnf -y update && \
+    dnf -y install \
+      python3 \
+      python3-pip \
+      rpm-build \
+      rpmdevtools \
+      tar \
+      gzip \
+      findutils && \
+    dnf clean all
+
+COPY . /build/rhspecs
+COPY packaging/requirements-openapi-locked.txt /tmp/requirements-openapi-locked.txt
+
+# Install from tested lock file to avoid broad resolver fetches.
+RUN python3 -m pip install --upgrade pip && \
+    python3 -m pip install \
+      --no-cache-dir \
+      --constraint /tmp/requirements-openapi-locked.txt \
+      /build/rhspecs[openapi]
+
+RUN mkdir -p /root/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS} && \
+    cp -a /build/rhspecs /build/rhspecs-${VERSION} && \
+    tar -C /build -czf /root/rpmbuild/SOURCES/rhspecs-${VERSION}.tar.gz rhspecs-${VERSION} && \
+    cp /build/rhspecs/packaging/rhspecs.spec /root/rpmbuild/SPECS/rhspecs.spec && \
+    rpmbuild -bb /root/rpmbuild/SPECS/rhspecs.spec

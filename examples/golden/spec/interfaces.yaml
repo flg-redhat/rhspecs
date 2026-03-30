@@ -1,0 +1,6 @@
+interfaces:
+  - id: rest
+    kind: openapi
+    path: interfaces/rest.yaml
+    visibility: public
+    description: Public REST API for orders (demo).

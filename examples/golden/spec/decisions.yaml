@@ -1,0 +1,8 @@
+decisions:
+  - id: ADR-001
+    title: OpenAPI as contract surface
+    status: accepted
+    context: We need a machine-verifiable HTTP boundary for agents and clients.
+    decision: Maintain openapi/rest.yaml as the authoritative REST contract referenced by scenarios.
+    consequences:
+      - Scenario traces reference operationId values from the OpenAPI document.

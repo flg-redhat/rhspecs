@@ -1,0 +1,12 @@
+openapi: 3.0.3
+info:
+  title: Golden Demo API
+  version: "1.0.0"
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      summary: List orders
+      responses:
+        "200":
+          description: OK

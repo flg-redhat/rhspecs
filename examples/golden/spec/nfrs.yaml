@@ -1,0 +1,6 @@
+nfrs:
+  - id: latency-p95
+    category: performance
+    visibility: public
+    description: List orders endpoint should respond within SLO under normal load.
+    measurable: p95 < 200ms for GET /orders at steady state (example).
